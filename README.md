@@ -120,6 +120,16 @@ Run both locally: `php artisan serve` here and `npm run dev` in `../frontend`.
   `node_modules/ckeditor5/dist/browser/ckeditor5.umd.js` and `ckeditor5.css` into `public/assets/vendor/ckeditor5/`.
 - A backup of the posts table from before the switch to HTML is in `storage/app/private/backups/`.
 
+## Images
+
+| Images | Stored in | Notes |
+|---|---|---|
+| Original website content (seeded, paths like `/images/...`) | the website's `frontend/public/images` | Copies used by the admin are bundled in `public/website/` (committed), so admin previews work without the website. Re-run `php artisan website:bundle-images --from=../frontend/public` if the seed data changes. |
+| Uploaded in the admin | `storage/app/public/{posts,products,team,…}` | **Not in Git** — copy this folder when moving servers. Served via `php artisan storage:link`; addresses use `APP_URL`. |
+
+On the server: set `APP_URL` (this backend) and `FRONTEND_URL` (the website) in `.env`, run `php artisan config:clear` and
+`php artisan storage:link`, point the domain at `public/`, and make `storage/` writable.
+
 ## Form validation (Parsley.js)
 
 Every admin form is checked in the browser before it is sent (Parsley.js 2.9.2 + jQuery 3.7.1, self-hosted in

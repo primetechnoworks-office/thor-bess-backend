@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
  */
 class Media
 {
+    /** Folder in public/ holding copies of website images for admin previews. */
+    public const BUNDLE_DIR = 'website';
+
     public static function store(UploadedFile $file, string $folder): string
     {
         return $file->store($folder, 'public');
@@ -41,7 +44,11 @@ class Media
         return self::isUploaded($path) ? url(Storage::disk('public')->url($path)) : $path;
     }
 
-    /** For admin previews: website paths are loaded from the website itself. */
+    /**
+     * For admin previews. Website paths use the copy bundled in public/website/ (php artisan
+     * website:bundle-images), so the admin works even when the website isn't deployed or reachable;
+     * anything not bundled is loaded from the website itself.
+     */
     public static function forAdmin(?string $path): ?string
     {
         if (blank($path)) {
@@ -50,7 +57,10 @@ class Media
         if (Str::startsWith($path, ['http://', 'https://'])) {
             return $path;
         }
+        if (Str::startsWith($path, '/')) {
+            return is_file(public_path(self::BUNDLE_DIR.$path)) ? asset(self::BUNDLE_DIR.$path) : config('thor.frontend_url').$path;
+        }
 
-        return Str::startsWith($path, '/') ? config('thor.frontend_url').$path : Storage::disk('public')->url($path);
+        return Storage::disk('public')->url($path);
     }
 }

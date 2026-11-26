@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasUniqueSlug;
+use App\Support\Media;
 use App\Support\PostBody;
 use App\Support\WebsiteCache;
 use Illuminate\Database\Eloquent\Builder;
@@ -59,8 +60,8 @@ class Post extends Model
     }
 
     /**
-     * Absolute image URL. Uploaded images live on the public disk;
-     * seeded images are website paths (/images/...) served by the Next.js site.
+     * Absolute image URL for the admin. Uploaded images live on the public disk; seeded images are
+     * website paths (/images/...), shown from the bundled copy in public/website (see Media::forAdmin).
      */
     public function imageUrl(): ?string
     {
@@ -71,10 +72,10 @@ class Post extends Model
             return $this->image;
         }
         if (Str::startsWith($this->image, '/')) {
-            return config('thor.frontend_url').$this->image;
+            return Media::forAdmin($this->image); // bundled copy in public/website, else the website
         }
 
-        return Storage::disk('public')->url($this->image);
+        return url(Storage::disk('public')->url($this->image));
     }
 
     public function isUploadedImage(): bool
